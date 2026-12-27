@@ -31,10 +31,10 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    api("me.shedaniel.cloth:cloth-config-fabric:17.0.144") {
+    api("me.shedaniel.cloth:cloth-config-fabric:26.4.173+fabric") {
         exclude(group: "net.fabricmc.fabric-api")
     }
-    implementation("com.terraformersmc:modmenu:13.0.1")
+    implementation("com.terraformersmc:modmenu:22.0.0-rc.3")
 }
 
 processResources {
