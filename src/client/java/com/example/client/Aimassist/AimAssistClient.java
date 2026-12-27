@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -48,7 +49,8 @@ public class AimAssistClient implements ClientModInitializer {
 
     private void tickAimAssist(Minecraft client, LocalPlayer player) {
         Item heldItem = player.getMainHandItem().getItem();
-        if (!CONFIG.activeItems.contains(heldItem)) return;
+        String heldItemId = BuiltInRegistries.ITEM.getKey(heldItem).toString();
+        if (!CONFIG.activeItems.contains(heldItemId)) return;
 
         long now = System.currentTimeMillis();
         if (Math.abs(player.getYRot() - lastYaw) > 0.1f || Math.abs(player.getXRot() - lastPitch) > 0.1f) {
