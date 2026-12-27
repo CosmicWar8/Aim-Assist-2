@@ -7,6 +7,9 @@
   "entrypoints": {
     "client": [
       "com.example.aimassist.AimAssistClient"
+    ],
+    "modmenu": [
+      "com.example.aimassist.ModMenuIntegration"
     ]
   },
   "depends": {
