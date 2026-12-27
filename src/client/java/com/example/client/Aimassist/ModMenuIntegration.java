@@ -21,6 +21,8 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setParentScreen(parent)
                 .setTitle(Component.literal("Aim Assist Config"));
 
+            builder.setSavingRunnable(() -> AimAssistClient.CONFIG.save());
+
             ConfigEntryBuilder entry = builder.entryBuilder();
 
             ConfigCategory general = builder.getOrCreateCategory(Component.literal("General"));
@@ -62,6 +64,12 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setDefaultValue(10.0)
                 .setMin(1.0).setMax(50.0)
                 .setSaveConsumer(val -> AimAssistClient.CONFIG.bowMaxRange = val)
+                .build());
+
+            general.addEntry(entry.startLongField(Component.literal("Idle Timeout (ms, 0 = never)"), AimAssistClient.CONFIG.aaTimeoutMs)
+                .setDefaultValue(2500L)
+                .setMin(0L).setMax(30000L)
+                .setSaveConsumer(val -> AimAssistClient.CONFIG.aaTimeoutMs = val)
                 .build());
 
             ConfigCategory entities = builder.getOrCreateCategory(Component.literal("Entities"));
