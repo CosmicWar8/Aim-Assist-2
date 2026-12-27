@@ -2,10 +2,16 @@ package com.example.aimassist;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
+import java.util.Comparator;
+import java.util.Locale;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 
 public class ModMenuIntegration implements ModMenuApi {
     @Override
@@ -15,9 +21,9 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setParentScreen(parent)
                 .setTitle(Component.literal("Aim Assist Config"));
 
-            ConfigCategory general = builder.getOrCreateCategory(Component.literal("General"));
             ConfigEntryBuilder entry = builder.entryBuilder();
 
+            ConfigCategory general = builder.getOrCreateCategory(Component.literal("General"));
             general.addEntry(entry.startBooleanToggle(Component.literal("Enabled"), AimAssistClient.CONFIG.enabled)
                 .setDefaultValue(false)
                 .setSaveConsumer(val -> AimAssistClient.CONFIG.enabled = val)
@@ -58,7 +64,69 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setSaveConsumer(val -> AimAssistClient.CONFIG.bowMaxRange = val)
                 .build());
 
+            ConfigCategory entities = builder.getOrCreateCategory(Component.literal("Entities"));
+            BuiltInRegistries.ENTITY_TYPE.entrySet().stream()
+                .sorted(Comparator.comparing(e -> e.getValue().getDescription().getString().toLowerCase(Locale.ROOT)))
+                .forEach(e -> {
+                    Identifier id = e.getKey().identifier();
+                    String idStr = id.toString();
+                    EntityType<?> type = e.getValue();
+                    boolean current = AimAssistClient.CONFIG.entityWhitelist.contains(idStr);
+                    boolean defaultVal = new AimAssistConfig().entityWhitelist.contains(idStr);
+
+                    entities.addEntry(entry.startBooleanToggle(
+                            Component.literal(type.getDescription().getString() + " (" + idStr + ")"),
+                            current
+                        )
+                        .setDefaultValue(defaultVal)
+                        .setSaveConsumer(enabled -> {
+                            if (enabled) {
+                                AimAssistClient.CONFIG.entityWhitelist.add(idStr);
+                            } else {
+                                AimAssistClient.CONFIG.entityWhitelist.remove(idStr);
+                            }
+                        })
+                        .build());
+                });
+
+            ConfigCategory weapons = builder.getOrCreateCategory(Component.literal("Weapons"));
+            BuiltInRegistries.ITEM.entrySet().stream()
+                .filter(e -> isWeaponLike(e.getKey().identifier()))
+                .sorted(Comparator.comparing(e -> e.getValue().getDescription().getString().toLowerCase(Locale.ROOT)))
+                .forEach(e -> {
+                    Identifier id = e.getKey().identifier();
+                    String idStr = id.toString();
+                    Item item = e.getValue();
+                    boolean current = AimAssistClient.CONFIG.activeItems.contains(idStr);
+                    boolean defaultVal = new AimAssistConfig().activeItems.contains(idStr);
+
+                    weapons.addEntry(entry.startBooleanToggle(
+                            Component.literal(item.getDescription().getString() + " (" + idStr + ")"),
+                            current
+                        )
+                        .setDefaultValue(defaultVal)
+                        .setSaveConsumer(enabled -> {
+                            if (enabled) {
+                                AimAssistClient.CONFIG.activeItems.add(idStr);
+                            } else {
+                                AimAssistClient.CONFIG.activeItems.remove(idStr);
+                            }
+                        })
+                        .build());
+                });
+
             return builder.build();
         };
+    }
+
+    private static boolean isWeaponLike(Identifier id) {
+        String path = id.getPath();
+        return path.endsWith("_sword")
+            || path.endsWith("_axe")
+            || path.endsWith("_spear")
+            || path.equals("trident")
+            || path.equals("mace")
+            || path.equals("bow")
+            || path.equals("crossbow");
     }
 }
