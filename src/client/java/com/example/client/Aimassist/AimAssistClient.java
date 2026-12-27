@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -28,7 +27,7 @@ public class AimAssistClient implements ClientModInitializer {
         toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.aimassist.toggle",
             InputConstants.KEY_R,
-            "category.aimassist.main"
+            KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -83,7 +82,7 @@ public class AimAssistClient implements ClientModInitializer {
 
         float factor = strength >= 100.0f ? 1.0f : strength / 100.0f;
         player.setYRot(player.getYRot() + yawDelta * factor);
-        player.setXRot(Mth.clamp(player.getXRot() + pitchDelta * factor, -90.0f, 90.0f));
+        player.setXRot(Math.clamp(player.getXRot() + pitchDelta * factor, -90.0f, 90.0f));
         updateLastAngles(player);
     }
 
@@ -93,7 +92,7 @@ public class AimAssistClient implements ClientModInitializer {
         for (Entity entity : client.level.entitiesForRendering()) {
             if (entity == player || !entity.isAlive() || !(entity instanceof LivingEntity)) continue;
 
-            String entityId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            String entityId = entity.getType().builtInRegistryHolder().key().location().toString();
             if (!CONFIG.entityWhitelist.contains(entityId)) continue;
             if (player.distanceTo(entity) > maxRange) continue;
 
