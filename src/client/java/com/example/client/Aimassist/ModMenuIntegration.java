@@ -92,7 +92,7 @@ public class ModMenuIntegration implements ModMenuApi {
             ConfigCategory weapons = builder.getOrCreateCategory(Component.literal("Weapons"));
             BuiltInRegistries.ITEM.entrySet().stream()
                 .filter(e -> isWeaponLike(e.getKey().identifier()))
-                .sorted(Comparator.comparing(e -> e.getValue().getDescription().getString().toLowerCase(Locale.ROOT)))
+                .sorted(Comparator.comparing(e -> e.getValue().getName(e.getValue().getDefaultInstance()).getString().toLowerCase(Locale.ROOT)))
                 .forEach(e -> {
                     Identifier id = e.getKey().identifier();
                     String idStr = id.toString();
@@ -101,7 +101,7 @@ public class ModMenuIntegration implements ModMenuApi {
                     boolean defaultVal = new AimAssistConfig().activeItems.contains(idStr);
 
                     weapons.addEntry(entry.startBooleanToggle(
-                            Component.literal(item.getDescription().getString() + " (" + idStr + ")"),
+                            Component.literal(item.getName(item.getDefaultInstance()).getString() + " (" + idStr + ")"),
                             current
                         )
                         .setDefaultValue(defaultVal)
