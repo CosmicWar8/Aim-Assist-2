@@ -18,7 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 
 public class AimAssistClient implements ClientModInitializer {
-    public static final AimAssistConfig CONFIG = new AimAssistConfig();
+    public static final AimAssistConfig CONFIG = AimAssistConfig.load();
     private static KeyMapping toggleKey;
     private long lastActiveTime = 0L;
     private float lastYaw = 0f, lastPitch = 0f;
@@ -36,6 +36,7 @@ public class AimAssistClient implements ClientModInitializer {
 
             while (toggleKey.consumeClick()) {
                 CONFIG.enabled = !CONFIG.enabled;
+                CONFIG.save();
                 lastActiveTime = System.currentTimeMillis();
                 client.player.sendSystemMessage(
                     Component.literal("Aim Assist: " + (CONFIG.enabled ? "§aON" : "§cOFF"))
