@@ -92,7 +92,7 @@ public class AimAssistClient implements ClientModInitializer {
         for (Entity entity : client.level.entitiesForRendering()) {
             if (entity == player || !entity.isAlive() || !(entity instanceof LivingEntity)) continue;
 
-            String entityId = entity.getType().builtInRegistryHolder().key().location().toString();
+            String entityId = entity.getType().builtInRegistryHolder().getRegisteredName();
             if (!CONFIG.entityWhitelist.contains(entityId)) continue;
             if (player.distanceTo(entity) > maxRange) continue;
 
